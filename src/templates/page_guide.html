@@ -1,0 +1,41 @@
+{% extends "_page.html" %}
+{% set crumb = "Як обрати велосипед" %}
+{% block h1 %}{{ h1 }}{% endblock %}
+{% block lead %}<p class="lead">Корисна інформація для любителів велосипедів: тип під ваші маршрути і розмір рами під зріст.</p>{% endblock %}
+{% block body %}
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Крок 1</p><h2 class="h2">Визначтеся, де будете кататися</h2>
+      <p class="lead">Місто, гори чи бездоріжжя? Існує безліч видів велосипедів — розглянемо основні: міські, гірські та щось середнє між ними — рігід. Гірські бувають двопідвісами або хардтейлами (з однією амортизаційною вилкою).</p></div></div>
+    <div class="guide">
+      {% for g in guide %}
+      <a class="gcard" href="{{ root }}{{ g.cat }}/">
+        <div class="gcard__media"><img src="{{ root }}assets/{{ g.img }}" alt="" width="600" height="450" loading="lazy"></div>
+        <div class="gcard__body"><span class="gcard__tag">{{ g.tag }}</span><h3>{{ g.title }}</h3><p>{{ g.text }}</p><span class="link-arrow">Дивитись {{ icon('arrow','i--sm') }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="section section--paper" id="size">
+  <div class="wrap">
+    <p class="eyebrow" style="margin-bottom:10px">Крок 2</p>
+    {% include "_sizer.html" %}
+    <div class="prose" style="margin-top:40px">
+      <p>Велосипеди відрізняються не тільки розміром коліс (14, 16, 18, 20, 24, 26, 27.5, 28, 29), а й розмірами рами. Тому під ваш зріст потрібно обрати правильний розмір рами, щоб було комфортно їздити на великі дистанції. У таблиці ростовок наведено розміри в дюймах, сантиметрах та умовних одиницях: у стовпці з ростом знайдіть свій зріст — у цьому рядку буде бажаний розмір рами.</p>
+      <p>Пам’ятайте: кожен велосипед має свою геометрію рами, тому таблиця підходить не для всіх моделей.</p>
+    </div>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head"><div><p class="eyebrow">Крок 3</p><h2 class="h2">Оберіть за розміром коліс</h2></div></div>
+    <div class="wheels">
+      {% for c in CATS.values() if c.kind == 'wheel' %}
+      <a class="wheel-card" href="{{ root }}{{ c.slug }}/">{{ wheel_svg((54 + (c.wheel|float - 20) * 5.2)|round|int, spokes=20) }}<b>{{ c.wheel }}″</b><span>{{ c.count }} в наявності</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block prefooter %}{% include "_cta.html" %}{% endblock %}

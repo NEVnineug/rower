@@ -1,0 +1,15 @@
+{% extends "_page.html" %}
+{% set crumb = "Запчастини та ремонт" %}
+{% block h1 %}Велозапчастини, аксесуари та ремонт{% endblock %}
+{% block lead %}<p class="lead">Запчастини й аксесуари продаємо в наших веломагазинах — на сайті вони не опубліковані. Також займаємося ремонтом велосипедів.</p>{% endblock %}
+{% block main %}
+<div class="cards3" style="grid-template-columns:1fr 1fr">
+  {% for s in SITE.stores %}
+  <div class="icard">{{ icon('store') }}<h3>{{ s.title }}</h3><p>{{ s.note or 'Веломагазин' }}</p><a class="link-arrow" style="margin-top:12px" href="{{ s.map }}" target="_blank" rel="noopener">Маршрут</a></div>
+  {% endfor %}
+</div>
+<div class="callout callout--plain" style="margin-top:20px">{{ icon('info') }}<p>Потрібна конкретна деталь? Зателефонуйте або напишіть у Viber — уточнимо наявність. Графік магазинів: пн–сб 10:00–19:00, нд 10:00–17:00.</p></div>
+<figure style="margin-top:24px;border-radius:var(--r-xl);overflow:hidden"><img src="{{ root }}assets/img/shop/hall-2-sm.webp" alt="Запчастини та шини у веломагазині" width="760" height="570" loading="lazy"></figure>
+<div class="section-head" style="margin-top:48px;margin-bottom:20px"><div><h2 class="h3">Аксесуари з наявності на сайті</h2></div><a class="link-arrow" href="{{ root }}veloaksesuari/">Усі аксесуари {{ icon('arrow','i--sm') }}</a></div>
+<div class="pgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">{% for p in CATS['veloaksesuari']['items'][:4] %}{{ pcard(p) }}{% endfor %}</div>
+{% endblock %}

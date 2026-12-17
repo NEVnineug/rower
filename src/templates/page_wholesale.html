@@ -1,0 +1,20 @@
+{% extends "_page.html" %}
+{% set crumb = "Оптові продажі" %}
+{% block headcls %}page-head--ink{% endblock %}
+{% block h1 %}Вживані велосипеди з Європи оптом{% endblock %}
+{% block lead %}<p class="lead">Продаємо бу велосипеди з Європи та Німеччини оптом на зручних умовах.</p>{% endblock %}
+{% block main %}
+<ol class="timeline">
+  <li><b>Обираєте моделі на сайті</b><span>Оптового прайсу немає: моделі вживаних велосипедів у кожному завозі різні. Весь асортимент виставлений на сайті.</span></li>
+  <li><b>Телефонуєте менеджеру</b><span>Називаєте бажані велосипеди й домовляєтесь про ціну.</span></li>
+  <li><b>Слідкуєте за поповненням</b><span>Асортимент доповнюємо щонеділі ввечері.</span></li>
+</ol>
+<div class="cards3" style="margin-top:24px;grid-template-columns:1fr 1fr">
+  <div class="icard">{{ icon('phone') }}<h3>Менеджер</h3><p class="big"><a href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a></p></div>
+  <div class="icard">{{ icon('phone') }}<h3>Додатковий номер</h3><p class="big"><a href="{{ SITE.phone2_href }}" data-call>{{ SITE.phone2 }}</a></p></div>
+</div>
+<figure style="margin-top:24px;border-radius:var(--r-xl);overflow:hidden;max-width:520px"><img src="{{ root }}assets/img/shop/details-sm.webp" alt="Деталі вживаних велосипедів з Європи" width="760" height="760" loading="lazy"></figure>
+{% endblock %}
+{% block aside %}
+<div data-form-slot>{{ lead_form('wholesale', title='Запит на опт', sub='Залиште контакти — менеджер зв’яжеться та обговорить умови.', button='Надіслати запит', comment=True, id='ws') }}</div>
+{% endblock %}

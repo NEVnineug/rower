@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, pcard with context %}
+{% block content %}
+<section class="section">
+  <div class="wrap" style="text-align:center;max-width:720px">
+    <div style="display:inline-block;color:var(--red);animation:rotate 12s linear infinite">{{ wheel_svg(120) }}</div>
+    <h1 class="h1" style="margin-top:24px">Схоже, цей велосипед уже поїхав</h1>
+    <p class="lead" style="margin:16px auto 0">Сторінку не знайдено: можливо, модель продана або посилання застаріло. Подивіться, що є в наявності зараз.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+      <a class="btn btn--primary btn--lg" href="{{ root }}velosypedy-bu/">До каталогу</a>
+      <a class="btn btn--outline btn--lg" href="{{ root }}">На головну</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

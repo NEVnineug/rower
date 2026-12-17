@@ -1,0 +1,19 @@
+{% extends "_page.html" %}
+{% set crumb = city %}
+{% block h1 %}Бу велосипеди з Німеччини — {{ city }}{% endblock %}
+{% block lead %}<p class="lead">{% if slug == 'lviv' %}Приїжджайте до нашого веломагазину у Львові на вул. Зеленій, 253 — або замовляйте з доставкою.{% else %}Відправляємо велосипеди в {{ city }} та інші міста Новою поштою — оплата при отриманні.{% endif %} {{ stats.bikes }} велосипедів у наявності.</p>{% endblock %}
+{% block body %}
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="cards3">
+      <div class="icard">{{ icon('truck') }}<h3>Доставка Новою поштою</h3><p>У коробці, частково розібраний. Коробку оплачуємо ми.</p><p class="big">300–1200 грн</p></div>
+      <div class="icard">{{ icon('wallet') }}<h3>Оплата при отриманні</h3><p>Після завдатку — решту сплачуєте у відділенні. Або передоплата на картку.</p></div>
+      <div class="icard">{{ icon('shield') }}<h3>Гарантія 90 днів</h3><p>Велосипеди відрегульовані майстром і готові до їзди.</p></div>
+    </div>
+    <div class="section-head" style="margin-top:56px"><div><p class="eyebrow">Каталог</p><h2 class="h2" style="margin-top:12px">Нові надходження</h2></div><a class="link-arrow" href="{{ root }}velosypedy-bu/">Усі велосипеди {{ icon('arrow','i--sm') }}</a></div>
+    <div class="pgrid">{% for p in newest %}{{ pcard(p) }}{% endfor %}</div>
+    <div class="cats-more" style="margin-top:28px">{% for t in tiles %}<a href="{{ root }}{{ t.slug }}/">{{ t.nav }} <span>{{ t.count }}</span></a>{% endfor %}</div>
+  </div>
+</section>
+{% endblock %}
+{% block prefooter %}{% include "_cta.html" %}{% endblock %}

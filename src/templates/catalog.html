@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, bicon, pcard, crumbs, msgr_buttons with context %}
+{% block jsonld %}
+<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"Головна","item":SITE.url},
+  {"@type":"ListItem","position":2,"name":c.nav,"item":canonical}]} | json }}</script>
+{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="wrap">
+    {% if c.kind in ('type','wheel','feature','other') %}
+      {{ crumbs([('Каталог', root ~ 'velosypedy-bu/'), (c.nav, '')]) }}
+    {% else %}
+      {{ crumbs([(c.nav, '')]) }}
+    {% endif %}
+    <h1 class="h1">{{ c.h1 }}{% if c.kind != "search" %} <sup class="mono muted" style="font-size:.4em;vertical-align:super;font-weight:500;letter-spacing:0">{{ total }}</sup>{% endif %}</h1>
+    {% if c.lead %}<p class="lead">{{ c.lead }}</p>{% endif %}
+    {% if siblings %}
+    <nav class="subcats" aria-label="Підкатегорії">
+      {% if c.kind == 'type' %}<a href="{{ root }}velosypedy-bu/">Усі <span>{{ stats.bikes }}</span></a>{% endif %}
+      {% for s in siblings %}<a href="{{ root }}{{ s.slug }}/" {% if s.slug == c.slug %}aria-current="page"{% endif %}>{{ s.nav }} <span>{{ s.count }}</span></a>{% endfor %}
+    </nav>
+    {% elif c.kind == 'all' %}
+    <nav class="subcats" aria-label="Категорії">
+      {% for s in ['girski-velosypedy','dorozhni-velosypedy','dityachi-velosypedy','velo-na-planetartsi','elektro-velosipedi','skladni-velosypedy','fet-bajk','velosipedi-bmx','trikolisni-velosypedy'] if CATS[s].count %}<a href="{{ root }}{{ s }}/">{{ CATS[s].nav }} <span>{{ CATS[s].count }}</span></a>{% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+<div class="wrap catalog" data-catalog data-cat="{{ c.slug }}" data-kind="{{ c.kind }}" data-wheel="{{ c.wheel or '' }}">
+  <aside class="filters" id="filters" data-filters aria-label="Фільтри">
+    <div class="filters__head"><span>Фільтри</span><button class="icon-btn" type="button" aria-label="Закрити фільтри" data-filters-close>{{ icon('close') }}</button></div>
+    <div class="filters__body">
+      <form data-filter-form onsubmit="return false">
+        {% if c.kind not in ('type','other') %}
+        <div class="fgroup" data-fgroup="type"><p class="fgroup__title">Тип</p><div data-opts="type"></div></div>
+        {% endif %}
+        {% if c.kind != 'other' %}
+        <div class="fgroup" data-fgroup="cond"><p class="fgroup__title">Стан</p><div data-opts="cond"></div></div>
+        {% if c.kind != 'wheel' %}
+        <div class="fgroup" data-fgroup="wheel"><p class="fgroup__title">Діаметр коліс</p><div class="fwheels" data-opts="wheel"></div></div>
+        {% endif %}
+        {% endif %}
+        <div class="fgroup" data-fgroup="price">
+          <p class="fgroup__title">Ціна, грн</p>
+          <div class="fprice">
+            <input class="input" type="number" inputmode="numeric" min="0" step="100" placeholder="від" aria-label="Ціна від" data-price-min>
+            <input class="input" type="number" inputmode="numeric" min="0" step="100" placeholder="до" aria-label="Ціна до" data-price-max>
+          </div>
+          <div class="fprice-presets">
+            <button type="button" data-preset="0-5000">до 5 тис.</button>
+            <button type="button" data-preset="5000-10000">5–10 тис.</button>
+            <button type="button" data-preset="10000-15000">10–15 тис.</button>
+            <button type="button" data-preset="15000-">15 тис.+</button>
+          </div>
+        </div>
+        {% if c.kind != 'other' %}
+        <div class="fgroup" data-fgroup="frame"><p class="fgroup__title">Розмір рами <a class="fmore" href="{{ root }}faq/" style="margin:0;font-weight:500">Який мій?</a></p><div class="fwheels" data-opts="frame"></div></div>
+        <div class="fgroup" data-fgroup="hub">
+          <label class="fopt"><input type="checkbox" data-hub><span>Планетарна втулка (Nexus)</span><em data-hub-count></em></label>
+        </div>
+        <div class="fgroup" data-fgroup="brand"><p class="fgroup__title">Бренд</p><div data-opts="brand"></div></div>
+        {% endif %}
+      </form>
+      <div class="filters__help">
+        <b>Допомогти з вибором?</b>
+        <p>Підберемо модель під зріст і бюджет за 5 хвилин телефоном.</p>
+        <button class="btn btn--primary btn--sm btn--block" type="button" data-picker-open>Підібрати велосипед</button>
+      </div>
+    </div>
+    <div class="filters__foot" hidden data-filters-foot>
+      <button class="btn btn--outline" type="button" data-filters-reset>Скинути</button>
+      <button class="btn btn--dark" type="button" data-filters-close><span data-filters-apply>Показати</span></button>
+    </div>
+  </aside>
+
+  <div>
+    <div class="toolbar">
+      <span class="toolbar__count" data-count>Знайдено <b>{{ total }}</b></span>
+      <div class="toolbar__right">
+        <button class="btn btn--outline btn--sm btn-filters" type="button" data-filters-open>{{ icon('filter') }}Фільтри <span class="mono" data-fcount></span></button>
+        <label class="toolbar__search">{{ icon('search') }}<span class="sr-only">Пошук у каталозі</span><input class="input" type="search" placeholder="Пошук: бренд, модель…" data-q {% if c.kind == 'search' %}autofocus{% endif %}></label>
+        <div class="sort">
+          <label class="sr-only" for="sort">Сортування</label>
+          <select id="sort" data-sort>
+            <option value="new">Спершу новинки</option>
+            <option value="asc">Дешевші спершу</option>
+            <option value="desc">Дорожчі спершу</option>
+          </select>{{ icon('chev') }}
+        </div>
+      </div>
+    </div>
+    <div class="active-filters" data-active></div>
+    <div class="pgrid pgrid--catalog" data-grid>
+      {% for p in first %}{{ pcard(p, lazy=loop.index > 3) }}{% endfor %}
+    </div>
+    <div class="empty" data-empty hidden>
+      <h3>Нічого не знайшли за цими фільтрами</h3>
+      <p>Спробуйте змінити параметри — або залиште заявку: асортимент поповнюється щонеділі, і ми підберемо схожий варіант.</p>
+      <div class="row">
+        <button class="btn btn--outline" type="button" data-filters-reset>Скинути фільтри</button>
+        <button class="btn btn--primary" type="button" data-modal-open="callback" data-context="Не знайшов у каталозі">Підберіть мені велосипед</button>
+      </div>
+    </div>
+    <div class="catalog__more" data-more-wrap {% if total <= 24 %}hidden{% endif %}>
+      <button class="btn btn--outline btn--lg" type="button" data-more>Показати ще</button>
+      <div class="progress"><i data-progress style="width: {{ ((24 if total > 24 else total) / (total or 1) * 100)|round }}%"></i></div>
+      <small data-shown>Показано {{ 24 if total > 24 else total }} з {{ total }}</small>
+    </div>
+
+    {% if c.seo_html %}
+    <div class="cat-seo" data-seo>
+      <div class="prose">{{ c.seo_html }}</div>
+      <button class="link-arrow" type="button" data-seo-toggle>Читати повністю</button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<template id="tpl-inline-cta">
+  <div class="inline-cta">
+    <div><h3>Сумніваєтесь у розмірі чи моделі?</h3><p>Підкажемо по телефону або у Viber — {{ SITE.phone_hours }}.</p></div>
+    <div class="row"><button class="btn btn--primary" type="button" data-modal-open="callback" data-context="Консультація з каталогу">Передзвоніть мені</button>{{ msgr_buttons() }}</div>
+  </div>
+</template>
+{% endblock %}
+{% block prefooter %}{% include "_cta.html" %}{% endblock %}
+{% block scripts %}<script src="{{ root }}assets/js/catalog.js?v={{ year }}a" defer></script>{% endblock %}

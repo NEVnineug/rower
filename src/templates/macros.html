@@ -1,0 +1,77 @@
+{% macro icon(name, cls="") -%}
+<svg class="i {{ cls }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro bicon(name, cls="") -%}
+<svg class="i i--fill {{ cls }}" aria-hidden="true"><use href="#b-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro crumbs(items) -%}
+<nav aria-label="Навігація сторінкою">
+  <ol class="crumbs">
+    <li><a href="{{ root }}">Головна</a></li>
+    {% for label, href in items %}
+      {% if loop.last %}<li><span aria-current="page">{{ label }}</span></li>
+      {% else %}<li><a href="{{ href }}">{{ label }}</a></li>{% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+{%- endmacro %}
+
+{% macro pcard(p, lazy=True) -%}
+<article class="pcard">
+  <div class="pcard__media">
+    <img src="{{ root }}assets/{{ p.img }}" alt="{{ p.name }}" width="600" height="450" {% if lazy %}loading="lazy" decoding="async"{% else %}fetchpriority="high"{% endif %}>
+    <div class="pcard__badges">
+      {% if p.cond == 'new' %}<span class="badge badge--new">Новий</span>{% elif p.cond == 'used' %}<span class="badge badge--used">Вживаний</span>{% endif %}
+    </div>
+  </div>
+  <div class="pcard__body">
+    <h3 class="pcard__title"><a href="{{ root }}{{ p.url }}">{{ p.name }}</a></h3>
+    {% if p.chips %}<div class="pcard__specs">{% for c in p.chips %}<span class="chip">{{ c }}</span>{% endfor %}</div>{% endif %}
+    <div class="pcard__foot">
+      <span class="price">{{ p.price|price }}<small> грн</small></span>
+      <button class="btn btn--dark pcard__buy" type="button" data-order data-id="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.price_fmt }}" data-img="{{ root }}assets/{{ p.img }}" data-url="{{ SITE.url }}{{ p.url }}">Купити</button>
+    </div>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro msgr_buttons(cls="", text=True, size="") -%}
+{% if SITE.viber %}<a class="btn btn--viber {{ size }} {{ cls }}" href="{{ SITE.viber }}" data-msgr="viber">{{ bicon('viber') }}{% if text %}<span>Viber</span>{% endif %}</a>{% endif %}
+{% if SITE.telegram %}<a class="btn btn--telegram {{ size }} {{ cls }}" href="{{ SITE.telegram }}" target="_blank" rel="noopener" data-msgr="telegram">{{ bicon('telegram') }}{% if text %}<span>Telegram</span>{% endif %}</a>{% endif %}
+{% if SITE.whatsapp %}<a class="btn btn--whatsapp {{ size }} {{ cls }}" href="{{ SITE.whatsapp }}" target="_blank" rel="noopener" data-msgr="whatsapp">{{ bicon('whatsapp') }}{% if text %}<span>WhatsApp</span>{% endif %}</a>{% endif %}
+{%- endmacro %}
+
+{% macro msgr_round() -%}
+{% if SITE.viber %}<a class="msgr msgr--viber" href="{{ SITE.viber }}" aria-label="Написати у Viber" data-msgr="viber">{{ bicon('viber') }}</a>{% endif %}
+{% if SITE.telegram %}<a class="msgr msgr--telegram" href="{{ SITE.telegram }}" target="_blank" rel="noopener" aria-label="Написати у Telegram" data-msgr="telegram">{{ bicon('telegram') }}</a>{% endif %}
+{% if SITE.whatsapp %}<a class="msgr msgr--whatsapp" href="{{ SITE.whatsapp }}" target="_blank" rel="noopener" aria-label="Написати у WhatsApp" data-msgr="whatsapp">{{ bicon('whatsapp') }}</a>{% endif %}
+{%- endmacro %}
+
+{# Lead form. kind: callback | order | pick | wholesale #}
+{% macro lead_form(kind="callback", title="", sub="", button="Передзвоніть мені", card=True, comment=False, id="") -%}
+<form class="form {% if card %}form--card{% endif %}" data-lead="{{ kind }}" novalidate {% if id %}id="{{ id }}"{% endif %}>
+  {% if title %}<h3 class="form__title">{{ title }}</h3>{% endif %}
+  {% if sub %}<p class="form__sub">{{ sub }}</p>{% endif %}
+  <div class="field">
+    <label for="{{ kind }}{{ id }}-name">Ваше ім’я</label>
+    <input class="input" id="{{ kind }}{{ id }}-name" name="name" type="text" autocomplete="given-name" placeholder="Як до вас звертатися" required maxlength="60">
+    <span class="field__err">Вкажіть, будь ласка, ім’я</span>
+  </div>
+  <div class="field">
+    <label for="{{ kind }}{{ id }}-phone">Телефон</label>
+    <input class="input mono" id="{{ kind }}{{ id }}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required data-phone>
+    <span class="field__err">Перевірте номер: потрібно 10 цифр, наприклад 096 123 45 67</span>
+  </div>
+  {% if comment %}
+  <div class="field">
+    <label for="{{ kind }}{{ id }}-comment">Коментар <span class="muted">(необов’язково)</span></label>
+    <textarea class="textarea" id="{{ kind }}{{ id }}-comment" name="comment" rows="3" maxlength="600" placeholder="Що шукаєте: тип, зріст, бюджет…"></textarea>
+  </div>
+  {% endif %}
+  <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+  <button class="btn btn--primary btn--lg btn--block" type="submit">{{ button }} {{ icon('arrow', 'arrow') }}</button>
+  <p class="form__legal">Натискаючи кнопку, ви погоджуєтесь з <a href="{{ root }}politika-konfidentsijnosti-noindex/">політикою конфіденційності</a>. Телефонуємо {{ SITE.phone_hours }}.</p>
+</form>
+{%- endmacro %}

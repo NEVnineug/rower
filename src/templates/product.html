@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, bicon, pcard, crumbs, msgr_buttons with context %}
+{% block preload %}<link rel="preload" as="image" href="{{ root }}assets/{{ p.img }}">{% endblock %}
+{% block jsonld %}
+<script type="application/ld+json">{{ {
+  "@context":"https://schema.org","@type":"Product","name":p.name,"sku":p.id,
+  "image":(p.gallery[:6] | map(attribute='full') | list),
+  "description":(p.text | join(' ')) or p.name,
+  "brand": ({"@type":"Brand","name":p.brand} if p.brand else none),
+  "offers":{"@type":"Offer","price":p.price,"priceCurrency":"UAH","availability":"https://schema.org/InStock",
+    "itemCondition":("https://schema.org/UsedCondition" if p.cond == 'used' else "https://schema.org/NewCondition"),
+    "url":canonical,"seller":{"@type":"Organization","name":"Rower.in.ua"}}
+} | json }}</script>
+<script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"Головна","item":SITE.url},
+  {"@type":"ListItem","position":2,"name":catm.nav,"item":SITE.url ~ catm.slug ~ "/"},
+  {"@type":"ListItem","position":3,"name":p.name,"item":canonical}]} | json }}</script>
+{% endblock %}
+
+{% block content %}
+<div class="wrap" style="padding-top:20px">
+  {{ crumbs([('Каталог', root ~ 'velosypedy-bu/'), (catm.nav, root ~ catm.slug ~ '/'), (p.name, '')]) }}
+</div>
+
+<div class="wrap product" data-product data-id="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.price_fmt }}" data-img="{{ root }}assets/{{ p.img }}" data-url="{{ canonical }}">
+  <div class="gallery" data-gallery='{{ p.gallery | json }}'>
+    <div class="gallery__main" data-gallery-open tabindex="0" role="button" aria-label="Відкрити фото на весь екран">
+      <img src="{{ root }}assets/{{ p.img }}" alt="{{ p.name }} — фото 1" width="600" height="450" fetchpriority="high" data-gallery-img>
+      {% if p.gallery|length > 1 %}
+      <button class="gallery__arrow gallery__arrow--prev" type="button" aria-label="Попереднє фото" data-gallery-prev>{{ icon('chev-l') }}</button>
+      <button class="gallery__arrow gallery__arrow--next" type="button" aria-label="Наступне фото" data-gallery-next>{{ icon('chev-r') }}</button>
+      {% endif %}
+      <span class="gallery__count">{{ icon('camera') }}<span data-gallery-n>1</span>&nbsp;/&nbsp;{{ p.gallery|length or 1 }}</span>
+    </div>
+    {% if p.gallery|length > 1 %}
+    <div class="gallery__thumbs" role="tablist" aria-label="Фото товару">
+      {% for g in p.gallery %}
+      <button type="button" role="tab" aria-label="Фото {{ loop.index }}" {% if loop.first %}class="is-active" aria-selected="true"{% else %}aria-selected="false"{% endif %} data-gallery-thumb="{{ loop.index0 }}">
+        <img src="{% if loop.first %}{{ root }}assets/{{ p.img }}{% else %}{{ g.thumb }}{% endif %}" alt="" width="268" height="201" loading="lazy" data-fallback="{{ g.full }}">
+      </button>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="pinfo">
+    <div class="pinfo__badges">
+      {% if p.cond == 'new' %}<span class="badge badge--new">Новий</span>{% elif p.cond == 'used' %}<span class="badge badge--used">Вживаний з Європи</span>{% endif %}
+      <span class="badge badge--stock">В наявності</span>
+    </div>
+    <h1>{{ p.name }}</h1>
+    <div class="pinfo__specs">
+      {% if p.type_name %}<span class="chip">{{ p.type_name }}</span>{% endif %}
+      {% if p.wheel %}<span class="chip">Колеса {{ p.wheel }}″</span>{% endif %}
+      {% if p.frame %}<span class="chip">Рама {{ p.frame|replace('"','″') }}</span>{% endif %}
+      {% if p.hub %}<span class="chip">Планетарна втулка</span>{% endif %}
+      {% if p.brand %}<span class="chip">{{ p.brand }}</span>{% endif %}
+    </div>
+
+    <div class="buybox">
+      <div class="buybox__price">
+        <span class="price">{{ p.price_fmt }}<small> грн</small></span>
+        <span class="muted" style="font-size:.88rem">Є в наявності</span>
+      </div>
+      {% if p.note %}<p class="buybox__note">{{ icon('info') }}<span>{{ p.note }}</span></p>{% endif %}
+      <div class="buybox__ctas">
+        <button class="btn btn--primary btn--lg btn--block" type="button" data-order data-id="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.price_fmt }}" data-img="{{ root }}assets/{{ p.img }}" data-url="{{ canonical }}">Купити {{ icon('arrow', 'arrow') }}</button>
+        {% if SITE.viber %}
+        <a class="btn btn--viber btn--block" href="{{ SITE.viber }}" data-msgr="viber" data-msgr-product>{{ bicon('viber') }}Запитати у Viber</a>
+        {% endif %}
+        {% if SITE.telegram or SITE.whatsapp %}<div class="buybox__chat">{{ msgr_buttons() }}</div>{% endif %}
+      </div>
+      <div class="buybox__call">
+        <span>Питання щодо розміру чи стану?</span>
+        <a href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a>
+      </div>
+    </div>
+
+    <div class="facts">
+      <div class="fact">{{ icon('shield') }}<div><b>Гарантія 90 днів</b><span>Гарантійне обслуговування в сервісному центрі в Куликові. <a href="{{ root }}garantijne-obslugovuvannya/">Умови</a></span></div></div>
+      <div class="fact">{{ icon('truck') }}<div><b>Доставка Новою поштою — 300–1200 грн</b><span>У коробці, частково розібраний. Коробку оплачуємо ми — економія до 200 грн.</span></div></div>
+      <div class="fact">{{ icon('wallet') }}<div><b>Оплата при отриманні</b><span>Беремо завдаток від 500 грн, решту — при отриманні. Або передоплата на картку.</span></div></div>
+      <div class="fact">{{ icon('percent') }}<div><b>Як отримати знижку</b><span>До 1000 грн — при покупці кількох велосипедів, до 300 грн — при самовивозі зі складу в Куликові.</span></div></div>
+    </div>
+  </div>
+</div>
+
+<section class="section section--tight" style="padding-top:0">
+  <div class="wrap pdesc">
+    <div>
+      <h2 class="h3">Опис і характеристики</h2>
+      <div class="prose" style="margin-top:16px">
+        {% if p.cond_label %}<p><strong>Стан:</strong> {{ p.cond_label|lower }}.{% if p.note %} {{ p.note }}{% endif %}</p>{% endif %}
+        {% for t in p.text %}<p>{{ t }}</p>{% endfor %}
+      </div>
+      {% if p.specs %}
+      <table class="spec-table" style="margin-top:20px">
+        <caption class="sr-only">Характеристики</caption>
+        <tbody>{% for k, v in p.specs %}<tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody>
+      </table>
+      {% endif %}
+      {% if not p.text and not p.specs %}<p class="muted" style="margin-top:12px">Детальні характеристики та додаткові фото — уточнюйте в менеджера за телефоном {{ SITE.phone }}.</p>{% endif %}
+    </div>
+    <div class="accordion">
+      {% if p.bike %}
+      <details>
+        <summary>Підбір розміру під зріст <span class="pm">{{ icon('plus', 'i--sm') }}</span></summary>
+        <div class="acc-body">
+          <p>Таблиця орієнтовна: у кожної моделі своя геометрія — сумісність уточнюйте в менеджера.</p>
+          <table class="size-table">
+            <thead><tr><th>Зріст, см</th><th>Рама, ″</th><th>Рама, см</th><th>Розмір</th></tr></thead>
+            <tbody>{% for inch, h, cm, l in SIZE_TABLE[:9] %}<tr><td>{{ h }}</td><td>{{ inch }}″</td><td>{{ cm }}</td><td>{{ l }}</td></tr>{% endfor %}</tbody>
+          </table>
+          <a class="link-arrow" href="{{ root }}faq/">Калькулятор розміру {{ icon('arrow', 'i--sm') }}</a>
+        </div>
+      </details>
+      {% endif %}
+      <details>
+        <summary>Доставка по Україні <span class="pm">{{ icon('plus', 'i--sm') }}</span></summary>
+        <div class="acc-body"><p>Велосипед надсилається Новою поштою в коробці, частково розібраним (зняті педалі, сидіння, переднє колесо, кермо). Для збирання потрібен ключ на 15 та набір шестигранників. Коробку оплачуємо ми — економите до 200 грн.</p><p>Вартість доставки — від 300 до 1200 грн. <a class="link-arrow" href="{{ root }}dostavka-ta-oplata/">Детальніше</a></p></div>
+      </details>
+      <details>
+        <summary>Оплата <span class="pm">{{ icon('plus', 'i--sm') }}</span></summary>
+        <div class="acc-body"><p>Можлива оплата при отриманні: беремо завдаток від 500 грн, решту — при отриманні. Щоб вберегти себе від недобросовісних покупців: якщо велосипед не забирають, нам доводиться оплачувати доставку в обидві сторони — від 700 до 1400 грн.</p><p>Також можлива передоплата на картку ПриватБанку.</p></div>
+      </details>
+      <details>
+        <summary>Гарантія <span class="pm">{{ icon('plus', 'i--sm') }}</span></summary>
+        <div class="acc-body"><p>90 днів гарантійного обслуговування з дня покупки. Для гарантії обов’язково зберігайте чек або накладну Нової пошти.</p><a class="link-arrow" href="{{ root }}garantijne-obslugovuvannya/">Умови гарантії</a></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+{% if similar %}
+<section class="section section--paper section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow">Схожі моделі</p><h2 class="h2">Можуть підійти також</h2></div>
+      <a class="link-arrow" href="{{ root }}{{ catm.slug }}/">Більше: {{ catm.nav }} {{ icon('arrow', 'i--sm') }}</a>
+    </div>
+    <div class="pgrid">{% for q in similar %}{{ pcard(q) }}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<div class="sticky-buy" data-sticky-buy>
+  <div><span class="price">{{ p.price_fmt }}<small> грн</small></span><small>{{ p.name }}</small></div>
+  <button class="btn btn--primary" type="button" data-order data-id="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.price_fmt }}" data-img="{{ root }}assets/{{ p.img }}" data-url="{{ canonical }}">Купити</button>
+</div>
+{% endblock %}
+{% block prefooter %}{% include "_cta.html" %}{% endblock %}

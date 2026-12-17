@@ -1,0 +1,82 @@
+{% from "macros.html" import icon with context %}
+<div class="picker" data-picker>
+  <div class="picker__head">
+    <p class="eyebrow">Підбір велосипеда</p>
+    <h3 class="form__title" id="picker-title">Знайдемо ваш велосипед за 4 питання</h3>
+    <div class="picker__progress" aria-hidden="true"><i data-picker-bar></i></div>
+  </div>
+
+  <fieldset class="picker__step is-active" data-step="who">
+    <legend class="picker__q">Для кого велосипед?</legend>
+    <div class="picker__opts">
+      <label class="popt"><input type="radio" name="who" value="adult"><span>{{ icon('bike', 'i--lg') }}<b>Для дорослого</b><small>зріст від ~145 см</small></span></label>
+      <label class="popt"><input type="radio" name="who" value="kid"><span>{{ icon('users', 'i--lg') }}<b>Для дитини чи підлітка</b><small>12″ – 24″ колеса</small></span></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="picker__step" data-step="where">
+    <legend class="picker__q">Де плануєте кататися?</legend>
+    <div class="picker__opts picker__opts--3">
+      <label class="popt"><input type="radio" name="where" value="city"><span><b>Місто й асфальт</b><small>робота, магазин, парк</small></span></label>
+      <label class="popt"><input type="radio" name="where" value="offroad"><span><b>Ліс і бездоріжжя</b><small>ґрунтовки, стежки, гори</small></span></label>
+      <label class="popt"><input type="radio" name="where" value="mixed"><span><b>Усюди потроху</b><small>місто + природа</small></span></label>
+    </div>
+  </fieldset>
+
+  <fieldset class="picker__step" data-step="height">
+    <legend class="picker__q">Який зріст велосипедиста?</legend>
+    <div class="sizer__label"><span class="muted">Зріст</span><output data-picker-h>175<small>см</small></output></div>
+    <input class="range" type="range" min="85" max="210" value="175" step="1" name="height" aria-label="Зріст, см" data-picker-range>
+    <p class="picker__rec" data-picker-rec></p>
+    <button class="btn btn--dark" type="button" data-picker-next>Далі {{ icon('arrow', 'arrow') }}</button>
+  </fieldset>
+
+  <fieldset class="picker__step" data-step="budget">
+    <legend class="picker__q">Який бюджет?</legend>
+    <div class="picker__opts picker__opts--3">
+      <label class="popt"><input type="radio" name="budget" value="0-5000"><span><b>До 5 000 грн</b></span></label>
+      <label class="popt"><input type="radio" name="budget" value="5000-10000"><span><b>5 – 10 тис. грн</b></span></label>
+      <label class="popt"><input type="radio" name="budget" value="10000-15000"><span><b>10 – 15 тис. грн</b></span></label>
+      <label class="popt"><input type="radio" name="budget" value="15000-999999"><span><b>Від 15 тис. грн</b></span></label>
+      <label class="popt"><input type="radio" name="budget" value="0-999999"><span><b>Ще не вирішив</b></span></label>
+    </div>
+  </fieldset>
+
+  <div class="picker__step" data-step="result">
+    <div class="picker__summary" data-picker-summary></div>
+    <div class="picker__results" data-picker-results></div>
+    <div class="picker__cta">
+      <a class="btn btn--outline" href="{{ root }}velosypedy-bu/" data-picker-all>Усі варіанти в каталозі {{ icon('arrow', 'arrow') }}</a>
+    </div>
+    <div class="picker__lead">
+      <div>
+        <b>Хочете, щоб менеджер порадив найкращий варіант?</b>
+        <p class="muted">Надішліть результати — передзвонимо, уточнимо розмір і допоможемо з вибором.</p>
+      </div>
+      <div data-form-slot>
+        <form class="form" data-lead="picker" novalidate>
+          <div class="picker__lead-row">
+            <div class="field">
+              <label for="pk-name" class="sr-only">Ім’я</label>
+              <input class="input" id="pk-name" name="name" type="text" placeholder="Ім’я" required maxlength="60" autocomplete="given-name">
+              <span class="field__err">Вкажіть ім’я</span>
+            </div>
+            <div class="field">
+              <label for="pk-phone" class="sr-only">Телефон</label>
+              <input class="input mono" id="pk-phone" name="phone" type="tel" inputmode="tel" placeholder="+38 (0__) ___-__-__" required data-phone autocomplete="tel">
+              <span class="field__err">Потрібно 10 цифр</span>
+            </div>
+          </div>
+          <input type="hidden" name="answers">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+          <button class="btn btn--primary btn--block" type="submit">Отримати консультацію {{ icon('arrow', 'arrow') }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="picker__nav">
+    <button class="btn btn--sm btn--outline" type="button" data-picker-back hidden>{{ icon('chev-l') }} Назад</button>
+    <span class="muted mono" data-picker-step-label></span>
+  </div>
+</div>

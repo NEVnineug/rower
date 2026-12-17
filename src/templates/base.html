@@ -1,0 +1,361 @@
+{% from "macros.html" import icon, bicon, msgr_round, msgr_buttons, lead_form, crumbs with context %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className+=" js"</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="canonical" href="{{ canonical }}">
+{% if noindex %}<meta name="robots" content="noindex, follow">{% endif %}
+<meta name="theme-color" content="#151313">
+<meta property="og:type" content="{% if page == 'product' %}product{% else %}website{% endif %}">
+<meta property="og:site_name" content="Rower.in.ua">
+<meta property="og:locale" content="uk_UA">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ og_image or (SITE.url ~ 'assets/img/og.jpg') }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ root }}assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{{ root }}assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{ root }}assets/img/apple-touch-icon.png">
+<link rel="preload" href="{{ root }}assets/fonts/ubuntusans-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ root }}assets/fonts/ubuntusans-lat.woff2" as="font" type="font/woff2" crossorigin>
+{% block preload %}{% endblock %}
+<link rel="stylesheet" href="{{ root }}assets/css/main.css?v={{ year }}a">
+{% if SITE.gtm %}
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ SITE.gtm }}');</script>
+{% endif %}
+{% block jsonld %}{% endblock %}
+</head>
+<body data-page="{{ page }}" data-root="{{ root }}">
+{{ sprite }}
+<a class="skip-link" href="#main">Перейти до вмісту</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <ul class="topbar__list">
+      <li>{{ icon('store') }}<span>Веломагазини у Львові та Куликові</span></li>
+      <li>{{ icon('truck') }}<span>Доставка Новою поштою по всій Україні</span></li>
+      <li>{{ icon('shield') }}<span>Гарантія 90 днів</span></li>
+    </ul>
+    <div class="topbar__right">
+      <a href="{{ root }}optovi-prodazhi/">Оптовим покупцям</a>
+      <a href="{{ root }}faq/">Як обрати розмір</a>
+    </div>
+  </div>
+</div>
+
+<header class="header" id="header">
+  <div class="wrap header__bar">
+    <a class="header__logo" href="{{ root }}" aria-label="Rower.in.ua — на головну">
+      <img src="{{ root }}assets/img/logo.svg" alt="Rower.in.ua" width="190" height="30">
+      <small>Інтернет-магазин велосипедів</small>
+    </a>
+    <button class="btn btn--dark btn--sm btn-catalog header__catalog" type="button" aria-expanded="false" aria-controls="mega" data-mega-toggle>
+      <span class="bars"><i></i></span>Каталог
+    </button>
+    <nav class="nav" aria-label="Основне меню">
+      <a href="{{ root }}dostavka-ta-oplata/" {% if page == 'dostavka-ta-oplata' %}aria-current="page"{% endif %}>Доставка</a>
+      <a href="{{ root }}garantijne-obslugovuvannya/" {% if page == 'garantijne-obslugovuvannya' %}aria-current="page"{% endif %}>Гарантія</a>
+      <a href="{{ root }}aktsiji-na-velosipedi/" {% if page == 'aktsiji-na-velosipedi' %}aria-current="page"{% endif %}>Знижки</a>
+      <a href="{{ root }}vidguki/" {% if page == 'vidguki' %}aria-current="page"{% endif %}>Відгуки</a>
+      <a href="{{ root }}kontakty/" {% if page == 'kontakty' %}aria-current="page"{% endif %}>Контакти</a>
+    </nav>
+    <div class="header__actions">
+      <button class="icon-btn" type="button" aria-label="Пошук по каталогу" data-search-open>{{ icon('search') }}</button>
+      <div class="header__phone">
+        <a href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a>
+        <span>{{ SITE.phone_hours }}</span>
+      </div>
+      <a class="icon-btn header__call-m" href="{{ SITE.phone_href }}" aria-label="Зателефонувати {{ SITE.phone }}" data-call>{{ icon('phone') }}</a>
+      <button class="btn btn--primary btn--sm header__cb" type="button" data-modal-open="callback">Передзвоніть мені</button>
+      <button class="icon-btn header__burger" type="button" aria-label="Меню" aria-controls="drawer" aria-expanded="false" data-drawer-open>{{ icon('menu') }}</button>
+    </div>
+  </div>
+
+  <div class="mega" id="mega" data-mega>
+    <div class="wrap mega__inner">
+      <div>
+        <p class="mega__title">Тип велосипеда</p>
+        <div class="mega__types">
+          {% for s in ['velosypedy-bu','girski-velosypedy','dorozhni-velosypedy','dityachi-velosypedy','velo-na-planetartsi','elektro-velosipedi'] %}
+          {% set c = CATS[s] %}
+          <a class="mega__type" href="{{ root }}{{ s }}/">
+            <img src="{{ root }}assets/{{ (c['items'] | selectattr('cond','equalto','used') | list or c['items'])[0].img if c['items'] else 'img/shop/hall-1-sm.webp' }}" alt="" width="72" height="54" loading="lazy">
+            <div><b>{{ c.nav }}</b><span>{{ c.count }} в наявності</span></div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <p class="mega__title">Розмір коліс</p>
+        <div class="mega__wheels">
+          {% for c in CATS.values() if c.kind == 'wheel' %}
+          <a class="wheel-pick" href="{{ root }}{{ c.slug }}/">
+            <span class="wheel-pick__ring" style="--s: {{ (24 + (c.wheel|float - 20) * 2.6)|round|int }}px"></span>
+            <b>{{ c.wheel }}″</b><span>{{ c.count }} шт.</span>
+          </a>
+          {% endfor %}
+        </div>
+        <a class="mega__promo" href="{{ root }}faq/">
+          <b>Не знаєте свій розмір рами?</b>
+          <span>Калькулятор за зростом — 10 секунд</span>
+          {{ wheel_svg(140, cls='wheel-bg') }}
+        </a>
+      </div>
+      <div>
+        <p class="mega__title">Ще в каталозі</p>
+        <ul class="mega__links">
+          {% for s in ['skladni-velosypedy','fet-bajk','velosipedi-bmx','trikolisni-velosypedy','veloaksesuari','trenazheri-stepper','zimovi-tovari'] if CATS[s].count %}
+          <li><a href="{{ root }}{{ s }}/">{{ CATS[s].nav }} <span>{{ CATS[s].count }}</span></a></li>
+          {% endfor %}
+          <li><a href="{{ root }}velozapchastini/">Запчастини та ремонт <span>→</span></a></li>
+          <li><a href="{{ root }}optovi-prodazhi/">Оптові продажі <span>→</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+
+{% block prefooter %}{% endblock %}
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <img src="{{ root }}assets/img/logo-inverse.svg" alt="Rower.in.ua" width="190" height="30" loading="lazy">
+        <p>Велосипеди з Німеччини та Європи — вживані й нові. Перевіряємо, налаштовуємо та відправляємо по всій Україні.</p>
+        <a class="footer__phone" href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a>
+        <small>{{ SITE.phone_hours }}</small>
+        <div class="footer__social">
+          {% if SITE.viber %}<a href="{{ SITE.viber }}" aria-label="Viber" data-msgr="viber">{{ bicon('viber') }}</a>{% endif %}
+          <a href="{{ SITE.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">{{ bicon('instagram') }}</a>
+          <a href="{{ SITE.facebook }}" target="_blank" rel="noopener" aria-label="Facebook">{{ bicon('facebook') }}</a>
+          <a href="mailto:{{ SITE.email }}" aria-label="Пошта {{ SITE.email }}">{{ icon('mail') }}</a>
+        </div>
+      </div>
+      <div>
+        <h3>Каталог</h3>
+        <ul class="footer__links">
+          {% for s in ['velosypedy-bu','girski-velosypedy','dorozhni-velosypedy','dityachi-velosypedy','velo-na-planetartsi','elektro-velosipedi','veloaksesuari'] %}
+          <li><a href="{{ root }}{{ s }}/">{{ CATS[s].nav }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3>Покупцям</h3>
+        <ul class="footer__links">
+          <li><a href="{{ root }}dostavka-ta-oplata/">Доставка та оплата</a></li>
+          <li><a href="{{ root }}garantijne-obslugovuvannya/">Гарантія і повернення</a></li>
+          <li><a href="{{ root }}aktsiji-na-velosipedi/">Акції та знижки</a></li>
+          <li><a href="{{ root }}faq/">Як обрати велосипед</a></li>
+          <li><a href="{{ root }}vidguki/">Відгуки</a></li>
+          <li><a href="{{ root }}optovi-prodazhi/">Оптові продажі</a></li>
+          <li><a href="{{ root }}velozapchastini/">Запчастини та ремонт</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Веломагазини</h3>
+        <ul class="footer__links">
+          {% for s in SITE.stores %}<li><a href="{{ s.map }}" target="_blank" rel="noopener">{{ s.title }}</a></li>{% endfor %}
+          <li><a href="{{ root }}kontakty/">Усі контакти</a></li>
+        </ul>
+        <h3 style="margin-top:22px">Графік магазинів</h3>
+        <ul class="footer__links">
+          {% for d, h in SITE.store_hours %}<li>{{ d }}: <span class="mono">{{ h }}</span></li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer__mid">
+      <h3>Доставка у місто</h3>
+      <div class="cities">{% for s, c in CITIES.items() %}<a href="{{ root }}{{ s }}/">{{ c }}</a>{% endfor %}<a href="{{ root }}velosypedy-giant/">Велосипеди Giant</a></div>
+    </div>
+    <div class="footer__bottom">
+      <span>© {{ year }} Rower.in.ua — інтернет-магазин велосипедів</span>
+      <nav aria-label="Правова інформація">
+        <a href="{{ root }}pogodzhennya-koristuvachiv-noindex/">Погодження користувачів</a>
+        <a href="{{ root }}politika-konfidentsijnosti-noindex/">Політика конфіденційності</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<!-- mobile bottom bar -->
+<nav class="mbar" aria-label="Швидкі дії">
+  <a href="{{ root }}velosypedy-bu/">{{ icon('bike') }}Каталог</a>
+  <button type="button" data-picker-open>{{ icon('sparkle') }}Підбір</button>
+  {% if SITE.viber %}<a href="{{ SITE.viber }}" class="is-viber" data-msgr="viber">{{ bicon('viber') }}Viber</a>{% else %}<button type="button" data-search-open>{{ icon('search') }}Пошук</button>{% endif %}
+  <a href="{{ SITE.phone_href }}" class="is-main" data-call>{{ icon('phone') }}Дзвінок</a>
+</nav>
+
+<!-- drawer -->
+<div class="drawer" id="drawer" data-drawer aria-hidden="true">
+  <div class="drawer__scrim" data-drawer-close></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Меню">
+    <div class="drawer__head">
+      <img src="{{ root }}assets/img/logo.svg" alt="Rower.in.ua" width="152" height="24">
+      <button class="icon-btn" type="button" aria-label="Закрити меню" data-drawer-close>{{ icon('close') }}</button>
+    </div>
+    <div class="drawer__body">
+      <div class="drawer__group">
+        <h3>Каталог</h3>
+        <div class="drawer__links">
+          {% for s in ['velosypedy-bu','girski-velosypedy','dorozhni-velosypedy','dityachi-velosypedy','velo-na-planetartsi','elektro-velosipedi'] %}
+          <a href="{{ root }}{{ s }}/">{{ CATS[s].nav }} <span>{{ CATS[s].count }}</span></a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="drawer__group">
+        <h3>Розмір коліс</h3>
+        <div class="drawer__wheels">
+          {% for c in CATS.values() if c.kind == 'wheel' %}
+          <a class="wheel-pick" href="{{ root }}{{ c.slug }}/"><span class="wheel-pick__ring" style="--s: {{ (22 + (c.wheel|float - 20) * 2.2)|round|int }}px"></span><b>{{ c.wheel }}″</b></a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="drawer__group">
+        <h3>Покупцям</h3>
+        <div class="drawer__links">
+          <a href="{{ root }}dostavka-ta-oplata/">Доставка та оплата</a>
+          <a href="{{ root }}garantijne-obslugovuvannya/">Гарантія</a>
+          <a href="{{ root }}aktsiji-na-velosipedi/">Акції та знижки</a>
+          <a href="{{ root }}faq/">Як обрати розмір</a>
+          <a href="{{ root }}vidguki/">Відгуки</a>
+          <a href="{{ root }}kontakty/">Контакти</a>
+          <a href="{{ root }}optovi-prodazhi/">Оптові продажі</a>
+        </div>
+      </div>
+    </div>
+    <div class="drawer__foot">
+      <div class="row"><a class="mono" style="font-weight:700;font-size:1.2rem" href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a><div style="display:flex;gap:8px">{{ msgr_round() }}</div></div>
+      <button class="btn btn--primary btn--block" type="button" data-modal-open="callback">Передзвоніть мені</button>
+    </div>
+  </div>
+</div>
+
+<!-- search -->
+<div class="search-pop" data-search aria-hidden="true">
+  <div class="search-pop__box" role="dialog" aria-modal="true" aria-label="Пошук">
+    <div class="search-pop__field">
+      {{ icon('search') }}
+      <input type="search" placeholder="Модель, бренд або розмір: Batavus, 28, Nexus…" aria-label="Пошук по каталогу" data-search-input autocomplete="off">
+      <button class="icon-btn" type="button" aria-label="Закрити пошук" data-search-close>{{ icon('close') }}</button>
+    </div>
+    <div class="search-pop__results" data-search-results>
+      <div class="search-pop__hint">Популярне:
+        <div class="chips">
+          <a href="{{ root }}velo-na-planetartsi/">Планетарка Nexus</a>
+          <a href="{{ root }}velosipedi-na-28-kolesakh/">28″ міські</a>
+          <a href="{{ root }}velosipedi-na-29-kolesakh/">29″ найнери</a>
+          <a href="{{ root }}dityachi-velosypedy/">Дитячі</a>
+          <a href="{{ root }}elektro-velosipedi/">Електро</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- callback modal -->
+<div class="modal" id="modal-callback" data-modal="callback" aria-hidden="true">
+  <div class="modal__scrim" data-modal-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="cb-title">
+    <button class="icon-btn modal__close" type="button" aria-label="Закрити" data-modal-close>{{ icon('close') }}</button>
+    <div data-form-slot>
+      <form class="form" data-lead="callback" novalidate>
+        <h3 class="form__title" id="cb-title">Передзвонимо й допоможемо з вибором</h3>
+        <p class="form__sub">Підберемо велосипед під ваш зріст, бюджет і задачі — без нав’язування.</p>
+        <div class="field">
+          <label for="cb-name">Ваше ім’я</label>
+          <input class="input" id="cb-name" name="name" type="text" autocomplete="given-name" placeholder="Як до вас звертатися" required maxlength="60">
+          <span class="field__err">Вкажіть, будь ласка, ім’я</span>
+        </div>
+        <div class="field">
+          <label for="cb-phone">Телефон</label>
+          <input class="input mono" id="cb-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required data-phone>
+          <span class="field__err">Перевірте номер: потрібно 10 цифр, наприклад 096 123 45 67</span>
+        </div>
+        <input type="hidden" name="context">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Чекаю на дзвінок {{ icon('arrow', 'arrow') }}</button>
+        <p class="form__legal">Натискаючи кнопку, ви погоджуєтесь з <a href="{{ root }}politika-konfidentsijnosti-noindex/">політикою конфіденційності</a>. Телефонуємо {{ SITE.phone_hours }}.</p>
+        <p class="form__alt">або напишіть</p>
+        <div class="form__msgrs" style="grid-template-columns:1fr">{{ msgr_buttons() }}</div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- order modal -->
+<div class="modal" id="modal-order" data-modal="order" aria-hidden="true">
+  <div class="modal__scrim" data-modal-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="order-title">
+    <button class="icon-btn modal__close" type="button" aria-label="Закрити" data-modal-close>{{ icon('close') }}</button>
+    <div data-form-slot>
+      <form class="form" data-lead="order" novalidate>
+        <h3 class="form__title" id="order-title">Оформлення замовлення</h3>
+        <div class="modal__product" data-order-product>
+          <img src="" alt="" width="84" height="63"><div><b></b><span></span></div>
+        </div>
+        <p class="form__sub">Залиште контакти — менеджер підтвердить наявність, допоможе з розміром і доставкою.</p>
+        <div class="field">
+          <label for="or-name">Ваше ім’я</label>
+          <input class="input" id="or-name" name="name" type="text" autocomplete="given-name" placeholder="Як до вас звертатися" required maxlength="60">
+          <span class="field__err">Вкажіть, будь ласка, ім’я</span>
+        </div>
+        <div class="field">
+          <label for="or-phone">Телефон</label>
+          <input class="input mono" id="or-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required data-phone>
+          <span class="field__err">Перевірте номер: потрібно 10 цифр, наприклад 096 123 45 67</span>
+        </div>
+        <input type="hidden" name="product"><input type="hidden" name="product_url"><input type="hidden" name="price">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+        <button class="btn btn--primary btn--lg btn--block" type="submit">Замовити {{ icon('arrow', 'arrow') }}</button>
+        <p class="form__legal">Оплата при отриманні або на картку. Натискаючи кнопку, ви погоджуєтесь з <a href="{{ root }}politika-konfidentsijnosti-noindex/">політикою конфіденційності</a>.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- picker (quiz) modal -->
+<div class="modal modal--wide" id="modal-picker" data-modal="picker" aria-hidden="true">
+  <div class="modal__scrim" data-modal-close></div>
+  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <button class="icon-btn modal__close" type="button" aria-label="Закрити" data-modal-close>{{ icon('close') }}</button>
+    {% include "_picker.html" %}
+  </div>
+</div>
+
+<!-- lightbox -->
+<div class="lightbox" data-lightbox aria-hidden="true" role="dialog" aria-modal="true" aria-label="Перегляд фото">
+  <div class="lightbox__top"><span data-lb-count></span><button class="icon-btn" type="button" aria-label="Закрити" data-lb-close>{{ icon('close') }}</button></div>
+  <div class="lightbox__stage" data-lb-stage>
+    <img src="" alt="" data-lb-img>
+    <button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Попереднє фото" data-lb-prev>{{ icon('chev-l') }}</button>
+    <button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Наступне фото" data-lb-next>{{ icon('chev-r') }}</button>
+  </div>
+  <div class="lightbox__thumbs" data-lb-thumbs></div>
+</div>
+
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+
+<script>
+window.ROWER = {
+  root: "{{ root }}",
+  siteUrl: "{{ SITE.url }}",
+  phone: "{{ SITE.phone }}", phoneHref: "{{ SITE.phone_href }}",
+  viber: "{{ SITE.viber }}", telegram: "{{ SITE.telegram }}", whatsapp: "{{ SITE.whatsapp }}",
+  email: "{{ SITE.email }}"
+};
+</script>
+<script src="{{ root }}assets/js/config.js?v={{ year }}a"></script>
+<script src="{{ root }}assets/js/app.js?v={{ year }}a" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

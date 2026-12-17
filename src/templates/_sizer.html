@@ -1,0 +1,33 @@
+{% from "macros.html" import icon with context %}
+<div class="sizer" data-sizer>
+  <div>
+    <p class="eyebrow">Розмір рами</p>
+    <h2 class="h2" style="margin-top:14px">Підберіть розмір під свій зріст</h2>
+    <p class="lead" style="margin-top:14px">Правильна рама — це комфорт на довгих дистанціях. Посуньте повзунок, щоб побачити рекомендований розмір.</p>
+    <div class="sizer__panel" style="margin-top:28px">
+      <div class="sizer__label"><span class="muted">Ваш зріст</span><output data-sizer-out>175<small>см</small></output></div>
+      <input class="range" type="range" min="130" max="210" step="1" value="175" aria-label="Ваш зріст, см" data-sizer-range>
+      <div class="sizer__scale"><span>130</span><span>150</span><span>170</span><span>190</span><span>210</span></div>
+      <div class="sizer__result">
+        <div><span>Рама, дюйми</span><b data-sizer-in>18–19″</b></div>
+        <div><span>Рама, см</span><b data-sizer-cm>45,7–48,3</b></div>
+        <div><span>Розмір</span><b data-sizer-l>M–L</b></div>
+      </div>
+      <p class="sizer__note">Таблиця орієнтовна: у кожної моделі своя геометрія рами — сумісність уточнюйте в менеджера.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <button class="btn btn--primary" type="button" data-modal-open="callback" data-context="Підбір розміру рами">Підібрати велосипед під мій зріст</button>
+      </div>
+    </div>
+  </div>
+  <div>
+    <table class="size-table" data-sizer-table>
+      <caption class="sr-only">Таблиця ростовок велосипедів</caption>
+      <thead><tr><th scope="col">Ваш зріст, см</th><th scope="col">Рама, ″</th><th scope="col">Рама, см</th><th scope="col">Розмір</th></tr></thead>
+      <tbody>
+        {% for inch, h, cm, l in SIZE_TABLE %}
+        <tr data-h="{{ h }}"><td>{{ h }}</td><td>{{ inch }}″</td><td>{{ cm }}</td><td>{{ l }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

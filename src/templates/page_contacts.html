@@ -1,0 +1,49 @@
+{% extends "_page.html" %}
+{% set crumb = "Контакти" %}
+{% block h1 %}Контакти{% endblock %}
+{% block lead %}<p class="lead">Два веломагазини у Львівській області та доставка по всій Україні. Моделі в наявності — на сайті; запчастини й аксесуари (не опубліковані на сайті) та ремонт — у магазинах.</p>{% endblock %}
+{% block jsonld %}
+<script type="application/ld+json">{{ {"@context":"https://schema.org","@graph":[
+  {"@type":"BicycleStore","name":"Rower.in.ua — Львів","telephone":"+380967408181","url":SITE.url,
+   "address":{"@type":"PostalAddress","streetAddress":"вул. Зелена, 253","addressLocality":"Львів","addressCountry":"UA"}},
+  {"@type":"BicycleStore","name":"Rower.in.ua — Куликів","telephone":"+380967408181","url":SITE.url,
+   "address":{"@type":"PostalAddress","streetAddress":"вул. Львівська, 20","addressLocality":"Куликів","addressRegion":"Львівська обл.","addressCountry":"UA"}}]} | json }}</script>
+{% endblock %}
+{% block body %}
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="contact-hero">
+      <div class="ccard"><span class="ccard__k">Телефон</span><a class="ccard__v mono" href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a><p>{{ SITE.phone_hours }}</p></div>
+      <div class="ccard"><span class="ccard__k">Viber</span>{% if SITE.viber %}<a class="ccard__v" href="{{ SITE.viber }}" data-msgr="viber">Написати у Viber</a>{% endif %}<p>Надсилайте питання щодо моделей і розмірів</p></div>
+      <div class="ccard"><span class="ccard__k">Пошта для пропозицій співпраці</span><a class="ccard__v" href="mailto:{{ SITE.email }}">{{ SITE.email }}</a><p>Оптові та партнерські запити</p></div>
+    </div>
+    <div class="stores" style="margin-top:16px">
+      <div class="stores__gallery">
+        <figure><img src="{{ root }}assets/img/shop/exterior-sm.webp" alt="Будівля веломагазину" width="760" height="570" loading="lazy"></figure>
+        <figure><img src="{{ root }}assets/img/shop/hall-2-sm.webp" alt="Запчастини та аксесуари в магазині" width="760" height="570" loading="lazy"></figure>
+        <figure><img src="{{ root }}assets/img/shop/hall-3-sm.webp" alt="Зал з велосипедами" width="760" height="570" loading="lazy"></figure>
+      </div>
+      <div class="stores__list">
+        {% for s in SITE.stores %}
+        <div class="store">
+          <span class="store__tag">{{ s.tag }}</span>
+          <h3>{{ s.title }}</h3>
+          {% if s.note %}<p>{{ s.note }}</p>{% endif %}
+          <div class="store__row"><a href="{{ s.map }}" target="_blank" rel="noopener">{{ icon('pin') }}Локація на Google картах</a></div>
+        </div>
+        {% endfor %}
+        <div class="hours">
+          <span class="eyebrow">Графік роботи</span>
+          <dl>{% for d, h in SITE.store_hours %}<dt>{{ d }}</dt><dd>{{ h }}</dd>{% endfor %}<dt>Телефон</dt><dd>10:00 – 22:00</dd></dl>
+        </div>
+      </div>
+    </div>
+    <div class="cards3" style="margin-top:16px">
+      <div class="icard">{{ icon('bike') }}<h3>Велосипеди в наявності</h3><p>Моделі, що є в наявності, представлені на сайті.</p><a class="link-arrow" style="margin-top:12px" href="{{ root }}velosypedy-bu/">Каталог</a></div>
+      <div class="icard">{{ icon('wrench') }}<h3>Ремонт велосипедів</h3><p>Займаємося ремонтом велосипедів. Сервісний центр — у Куликові.</p></div>
+      <div class="icard">{{ icon('box') }}<h3>Запчастини та аксесуари</h3><p>Продаємо запчастини й аксесуари, які не опубліковані на сайті, — питайте в магазинах.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block prefooter %}{% include "_cta.html" %}{% endblock %}

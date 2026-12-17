@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, bicon, pcard, lead_form, msgr_round, msgr_buttons with context %}
+{% block preload %}<link rel="preload" as="image" href="{{ root }}assets/img/shop/hall-1.webp" media="(min-width: 961px)"><link rel="preload" as="image" href="{{ root }}assets/img/shop/hall-1-sm.webp" media="(max-width: 960px)">{% endblock %}
+{% block jsonld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org", "@type": "BicycleStore", "name": "Rower.in.ua",
+  "url": SITE.url, "logo": SITE.url ~ "assets/img/logo.svg", "image": SITE.url ~ "assets/img/shop/hall-1.webp",
+  "telephone": "+380967408181", "email": SITE.email, "priceRange": "₴₴",
+  "address": {"@type": "PostalAddress", "streetAddress": "вул. Львівська, 20", "addressLocality": "Куликів", "addressRegion": "Львівська обл.", "addressCountry": "UA"},
+  "openingHoursSpecification": [
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "opens": "10:00", "closes": "19:00"},
+    {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "10:00", "closes": "17:00"}],
+  "sameAs": [SITE.facebook, SITE.instagram]
+} | json }}</script>
+{% endblock %}
+
+{% block content %}
+<!-- ============ HERO ============ -->
+<section class="hero">
+  {{ wheel_svg(760, spokes=32, cls='hero__wheel') }}
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="hero__kicker"><span class="dot"></span><span><b class="mono">{{ stats.bikes }}</b> велосипедів у наявності · поповнення щонеділі</span></p>
+      <h1 class="display">Велосипеди з&nbsp;Європи, <em>готові до&nbsp;їзди</em></h1>
+      <p class="lead">Вживані з Німеччини та нові моделі — від {{ stats.min_price|price }} грн. Кожен велосипед перед продажем обслуговує й регулює майстер.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary btn--lg" href="{{ root }}velosypedy-bu/">Обрати велосипед {{ icon('arrow', 'arrow') }}</a>
+        <button class="btn btn--ghost-light btn--lg" type="button" data-picker-open>{{ icon('sparkle') }} Підібрати за 1 хвилину</button>
+      </div>
+      <ul class="hero__trust">
+        <li>{{ icon('shield') }}<span><b>90 днів</b>гарантії</span></li>
+        <li>{{ icon('wallet') }}<span><b>Оплата</b>при отриманні</span></li>
+        <li>{{ icon('truck') }}<span><b>Нова пошта</b>коробку оплачуємо ми</span></li>
+        <li>{{ icon('store') }}<span><b>2 веломагазини</b>Львів і Куликів</span></li>
+      </ul>
+    </div>
+    <div class="hero__visual">
+      <div class="hero__photo">
+        <picture>
+          <source media="(max-width: 960px)" srcset="{{ root }}assets/img/shop/hall-1-sm.webp">
+          <img src="{{ root }}assets/img/shop/hall-1.webp" alt="Зал веломагазину Rower.in.ua: ряди велосипедів" width="1600" height="1200" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="hero__badge">
+        <div class="hero__count"><b>{{ stats.used }}</b><span>вживаних велосипедів<br>з Європи зараз у наявності</span></div>
+        <span class="hero__place">{{ icon('pin') }}Наш веломагазин</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- finder -->
+<div class="wrap finder-wrap">
+  <form class="finder" action="{{ root }}velosypedy-bu/" method="get" data-finder>
+    <div class="finder__field">
+      <label for="f-type">Тип</label>
+      <select id="f-type" name="type">
+        <option value="">Усі велосипеди</option>
+        {% for s in ['girski-velosypedy','dorozhni-velosypedy','dityachi-velosypedy','elektro-velosipedi'] %}<option value="{{ s }}">{{ CATS[s].nav }}</option>{% endfor %}
+        <option value="hub">З планетарною втулкою</option>
+      </select>{{ icon('chev') }}
+    </div>
+    <div class="finder__field">
+      <label for="f-wheel">Колеса</label>
+      <select id="f-wheel" name="wheel">
+        <option value="">Будь-які</option>
+        {% for w in ['12','14','16','18','20','24','26','27.5','28','29'] %}<option value="{{ w }}">{{ w }}″</option>{% endfor %}
+      </select>{{ icon('chev') }}
+    </div>
+    <div class="finder__field">
+      <label for="f-price">Бюджет</label>
+      <select id="f-price" name="price">
+        <option value="">Будь-який</option>
+        <option value="0-5000">до 5 000 грн</option>
+        <option value="5000-10000">5 000 – 10 000 грн</option>
+        <option value="10000-15000">10 000 – 15 000 грн</option>
+        <option value="15000-">від 15 000 грн</option>
+      </select>{{ icon('chev') }}
+    </div>
+    <button class="btn btn--primary" type="submit">{{ icon('search') }}<span data-finder-label>Показати {{ stats.bikes }}</span></button>
+  </form>
+</div>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="section" id="catalog">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Каталог</p>
+        <h2 class="h2">Який велосипед шукаєте?</h2>
+      </div>
+      <a class="link-arrow" href="{{ root }}velosypedy-bu/">Усі {{ stats.bikes }} велосипедів {{ icon('arrow', 'i--sm') }}</a>
+    </div>
+    <div class="cats">
+      {% for t in tiles %}
+      <a class="cat {% if loop.index <= 2 %}cat--lg{% endif %} reveal" style="--d: {{ loop.index0 * 0.05 }}s" href="{{ root }}{{ t.slug }}/">
+        <img src="{{ root }}assets/{{ t.cover }}" alt="" width="600" height="450" loading="lazy">
+        <span class="cat__count">{{ t.count }} шт.</span>
+        <div class="cat__body">
+          <div><h3>{{ t.nav }}</h3><p>{{ t.blurb }}</p></div>
+          <span class="cat__go">{{ icon('arrow') }}</span>
+        </div>
+      </a>
+      {% endfor %}
+      <a class="cat reveal" style="--d:.25s; background: var(--red-btn)" href="{{ root }}faq/">
+        {{ wheel_svg(260, style='position:absolute;right:-60px;top:-60px;opacity:.2;color:#fff;z-index:-1') }}
+        <div class="cat__body">
+          <div><h3>Не знаєте розмір?</h3><p style="color:#FFE3E3">Калькулятор рами за зростом і поради, як обрати тип</p></div>
+          <span class="cat__go">{{ icon('ruler') }}</span>
+        </div>
+      </a>
+    </div>
+    <div class="cats-more">
+      {% for c in minor %}<a href="{{ root }}{{ c.slug }}/">{{ c.nav }} <span>{{ c.count }}</span></a>{% endfor %}
+      <a href="{{ root }}velozapchastini/">Запчастини та ремонт <span>→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHEELS ============ -->
+<section class="section section--paper section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Швидкий вибір</p>
+        <h2 class="h2">За розміром коліс</h2>
+      </div>
+      <p class="muted" style="max-width:38ch">20–24″ — діти й підлітки, 26–29″ — дорослі. Під ваш зріст підкажемо телефоном.</p>
+    </div>
+    <div class="wheels">
+      {% for c in wheel_cats %}
+      {% set s = (54 + (c.wheel|float - 20) * 5.2)|round|int %}
+      <a class="wheel-card reveal" style="--d: {{ loop.index0 * 0.05 }}s" href="{{ root }}{{ c.slug }}/">
+        {{ wheel_svg(s, spokes=20) }}
+        <b>{{ c.wheel }}″</b>
+        <span>{{ c.count }} в наявності</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEW ARRIVALS ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Нові надходження</p>
+        <h2 class="h2">Щойно в наявності</h2>
+        <p class="lead">Асортимент поповнюємо щонеділі ввечері. Кожен вживаний велосипед — в одному екземплярі, тож вподобану модель краще бронювати одразу.</p>
+      </div>
+      <a class="link-arrow" href="{{ root }}velosypedy-bu/?sort=new">Дивитись усі новинки {{ icon('arrow', 'i--sm') }}</a>
+    </div>
+    <div class="pgrid">
+      {% for p in newest %}{{ pcard(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENEFITS ============ -->
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Чому купують у нас</p>
+        <h2 class="h2">Покупці оцінили наші переваги</h2>
+      </div>
+    </div>
+    <div class="benefits">
+      <div class="benefit reveal"><span class="benefit__ic">{{ icon('wrench') }}</span><div><h3>Відрегульовані майстром</h3><p>Велосипеди справні, не потребують вкладень і готові до їзди одразу після отримання.</p></div></div>
+      <div class="benefit reveal" style="--d:.05s"><span class="benefit__ic">{{ icon('wallet') }}</span><div><h3>Оплата при отриманні</h3><p>Накладеним платежем після завдатку або передоплатою на картку ПриватБанку.</p></div></div>
+      <div class="benefit reveal" style="--d:.1s"><span class="benefit__ic">{{ icon('truck') }}</span><div><h3>Швидка доставка по Україні</h3><p>Новою поштою в коробці. Коробку оплачуємо ми — це до 200 грн економії.</p></div></div>
+      <div class="benefit reveal"><span class="benefit__ic">{{ icon('tag') }}</span><div><h3>Краще співвідношення ціна / якість</h3><p>Працюємо з багатьма постачальниками й шукаємо найкращі пропозиції, щоб ціна була доступною.</p></div></div>
+      <div class="benefit reveal" style="--d:.05s"><span class="benefit__ic">{{ icon('star') }}</span><div><h3>Відомі бренди</h3><p>{{ stats.euro_brands[:8]|join(', ') }} та інші — зараз у наявності.</p></div></div>
+      <div class="benefit reveal" style="--d:.1s"><span class="benefit__ic">{{ icon('percent') }}</span><div><h3>Знижки при самовивозі</h3><p>До 300 грн — якщо забираєте велосипед зі складу в Куликові. До 1000 грн — за покупку кількох.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ USED vs NEW ============ -->
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="compare">
+      <div class="compare__card compare__card--used reveal">
+        {{ wheel_svg(300, cls='wheel-bg') }}
+        <p class="eyebrow">Вживані з Європи</p>
+        <span class="num">{{ stats.used }}</span>
+        <h3>Брендовий велосипед — майже вдвічі дешевше за новий</h3>
+        <p>У Німеччині, Нідерландах та Австрії катаються на якісних велосипедах і оновлюють їх раз на 2–3 роки. Тому навіть вживані — надійні та в хорошому стані.</p>
+        <ul>
+          <li>{{ icon('check') }}Обслуговуємо, за потреби міняємо запчастини</li>
+          <li>{{ icon('check') }}Багато моделей на планетарці Shimano Nexus</li>
+        </ul>
+        <a class="btn btn--light" href="{{ root }}velosypedy-bu/?cond=used">Дивитись вживані — від {{ stats.used_min|price }} грн {{ icon('arrow', 'arrow') }}</a>
+      </div>
+      <div class="compare__card compare__card--new reveal" style="--d:.08s">
+        <p class="eyebrow">Нові велосипеди</p>
+        <span class="num">{{ stats.new }}</span>
+        <h3>Нові моделі з гарантією — для дорослих і дітей</h3>
+        <p>Гірські, міські, дитячі та підліткові велосипеди. Допоможемо обрати розмір під зріст і задачі.</p>
+        <ul>
+          <li>{{ icon('check') }}Гарантійне обслуговування 90 днів</li>
+          <li>{{ icon('check') }}Сервісний центр у Куликові</li>
+        </ul>
+        <a class="btn btn--dark" href="{{ root }}velosypedy-bu/?cond=new">Дивитись нові — від {{ stats.new_min|price }} грн {{ icon('arrow', 'arrow') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW TO BUY ============ -->
+<section class="section section--ink">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Як купити</p>
+        <h2 class="h2">Від заявки до першої поїздки — 4 кроки</h2>
+      </div>
+      <button class="btn btn--primary" type="button" data-modal-open="callback">Отримати консультацію</button>
+    </div>
+    <ol class="steps">
+      <li class="step reveal"><span class="step__n">01</span><h3>Обираєте велосипед</h3><p>На сайті, телефоном або в нашому магазині. Підкажемо розмір рами під ваш зріст.</p></li>
+      <li class="step reveal" style="--d:.06s"><span class="step__n">02</span><h3>Підтверджуємо замовлення</h3><p>Менеджер уточнює деталі, ви вносите завдаток або повну передоплату на картку.</p></li>
+      <li class="step reveal" style="--d:.12s"><span class="step__n">03</span><h3>Відправляємо Новою поштою</h3><p>У коробці, частково розібраним: зняті переднє колесо, кермо, сидіння й педалі.</p></li>
+      <li class="step reveal" style="--d:.18s"><span class="step__n">04</span><h3>Отримуєте й катаєтесь</h3><p>Оплачуєте решту при отриманні. Для збирання — ключ на 15 і шестигранники.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ TYPE GUIDE ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Порадник</p>
+        <h2 class="h2">Спершу — де будете кататися</h2>
+        <p class="lead">Місто, ліс чи і те, і те? Від відповіді залежить тип велосипеда. Ось основні.</p>
+      </div>
+      <a class="link-arrow" href="{{ root }}faq/">Як обрати велосипед {{ icon('arrow', 'i--sm') }}</a>
+    </div>
+    <div class="guide">
+      {% for g in guide %}
+      <a class="gcard reveal" style="--d: {{ loop.index0 * 0.05 }}s" href="{{ root }}{{ g.cat }}/">
+        <div class="gcard__media"><img src="{{ root }}assets/{{ g.img }}" alt="" width="600" height="450" loading="lazy"></div>
+        <div class="gcard__body">
+          <span class="gcard__tag">{{ g.tag }}</span>
+          <h3>{{ g.title }}</h3>
+          <p>{{ g.text }}</p>
+          <span class="link-arrow">Дивитись {{ icon('arrow', 'i--sm') }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIZE ============ -->
+<section class="section section--paper" id="size">
+  <div class="wrap">
+    {% include "_sizer.html" %}
+  </div>
+</section>
+
+<!-- ============ PROMOS ============ -->
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Акції</p>
+        <h2 class="h2">Як заощадити на покупці</h2>
+      </div>
+      <a class="link-arrow" href="{{ root }}aktsiji-na-velosipedi/">Умови акцій {{ icon('arrow', 'i--sm') }}</a>
+    </div>
+    <div class="promos">
+      <div class="promo reveal">
+        <div class="promo__amount"><small>знижка до</small>1000<span style="font-size:.45em"> грн</span></div>
+        <div><h3>Для сімейних покупок</h3><p>Купуєте два велосипеди або більше — знижка від 200 до 1000 грн залежно від суми.</p></div>
+      </div>
+      <div class="promo reveal" style="--d:.06s">
+        <div class="promo__amount"><small>знижка до</small>300<span style="font-size:.45em"> грн</span></div>
+        <div><h3>За самовивіз зі складу</h3><p>Забираєте вживаний велосипед зі складу в смт Куликів, Львівська обл.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REVIEWS ============ -->
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Відгуки</p>
+        <h2 class="h2">Що кажуть покупці</h2>
+        <p class="lead">Реальні відгуки з нашої сторінки — можна написати авторам і розпитати про враження.</p>
+      </div>
+      <a class="link-arrow" href="{{ root }}vidguki/">Усі відгуки {{ icon('arrow', 'i--sm') }}</a>
+    </div>
+    <div class="reviews">
+      {% for name, q in quotes %}
+      <figure class="review reveal" style="--d: {{ (loop.index0 % 3) * 0.05 }}s">
+        <blockquote>{{ q }}</blockquote>
+        <figcaption><span class="review__ava">{{ name[0] }}</span><span><b>{{ name }}</b>покупець Rower.in.ua</span></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ STORES ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Веломагазини</p>
+        <h2 class="h2">Приїжджайте подивитись і протестувати</h2>
+        <p class="lead">Моделі в наявності — на сайті. А ще в магазинах є запчастини та аксесуари, які ми не публікуємо онлайн, і ремонт велосипедів.</p>
+      </div>
+    </div>
+    <div class="stores">
+      <div class="stores__gallery">
+        <figure><img src="{{ root }}assets/img/shop/hall-3-sm.webp" alt="Велосипеди в залі магазину" width="760" height="570" loading="lazy"></figure>
+        <figure><img src="{{ root }}assets/img/shop/exterior-sm.webp" alt="Будівля веломагазину" width="760" height="570" loading="lazy"></figure>
+        <figure><img src="{{ root }}assets/img/shop/kids-sm.webp" alt="Дитячі велосипеди в магазині" width="760" height="570" loading="lazy"></figure>
+      </div>
+      <div class="stores__list">
+        {% for s in SITE.stores %}
+        <div class="store">
+          <span class="store__tag">{{ s.tag }}</span>
+          <h3>{{ s.title }}</h3>
+          {% if s.note %}<p>{{ s.note }}</p>{% endif %}
+          <div class="store__row">
+            <a href="{{ s.map }}" target="_blank" rel="noopener">{{ icon('pin') }}Маршрут у Google Maps</a>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="hours">
+          <span class="eyebrow">Графік роботи магазинів</span>
+          <dl>{% for d, h in SITE.store_hours %}<dt>{{ d }}</dt><dd>{{ h }}</dd>{% endfor %}<dt>Консультації телефоном</dt><dd>10:00 – 22:00</dd></dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEO ============ -->
+<section class="section section--tight" style="padding-top:0">
+  <div class="wrap">
+    <div class="cat-seo" data-seo>
+      <div class="prose">
+        <h2>Купити велосипеди з Німеччини бу та нові недорого</h2>
+        <p>Велосипеди з Німеччини здобули хорошу репутацію в Україні, відзначилися великою надійністю та помірною ціною. Германські велосипеди мають міцні рами зі строгим лаконічним дизайном, який ще багато років буде актуальним. Купити такий ровер недорого з доставкою по Україні можна у веломагазині Rower.in.ua. В асортименті різноманітні типи велосипедів в широкому ціновому діапазоні — щоб зробити ціну максимально доступною, ми працюємо з багатьма постачальниками та шукаємо найкращі пропозиції.</p>
+        <p>Велосипеди доставлять вас з точки А в точку Б у 2–5 разів швидше, ніж пішки, і не використовують палива — а отже, не шкодять природі. Купивши вживаний велосипед, ви можете заощадити: якісний брендовий ровер коштує майже вдвічі дешевше, ніж новий у магазині. Але тут потрібно бути обачним — краще довіритися спеціалізованому магазину. Також ми займаємося <a href="{{ root }}optovi-prodazhi/">оптовими продажами</a> вживаних велосипедів з Європи.</p>
+        <h3>З чого почати вибір</h3>
+        <p>Спершу визначтеся, де будете кататися: по місту, в горах чи по бездоріжжю. Основні види — міські (дорожні), гірські та рігід — щось середнє між ними. Гірські бувають двопідвісами або хардтейлами (з однією амортизаційною вилкою). Наступний крок — розмір рами під ваш зріст: таблиця відповідності є в розділі <a href="{{ root }}faq/">«Як обрати велосипед»</a>.</p>
+        <p>Щоб не витрачати час на статті «як купити велосипед бу», зателефонуйте нам — і ми підберемо ідеальне рішення для вас.</p>
+      </div>
+      <button class="link-arrow" type="button" data-seo-toggle>Читати повністю</button>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block prefooter %}{% include "_cta.html" %}{% endblock %}

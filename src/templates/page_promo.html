@@ -1,0 +1,19 @@
+{% extends "_page.html" %}
+{% set crumb = "Акції" %}
+{% block h1 %}Акції та знижки{% endblock %}
+{% block lead %}<p class="lead">Дві постійні знижки, які можна поєднати з будь-яким велосипедом з каталогу.</p>{% endblock %}
+{% block main %}
+<div class="promos" style="grid-template-columns:1fr">
+  <div class="promo">
+    <div class="promo__amount"><small>знижка до</small>1000<span style="font-size:.45em"> грн</span></div>
+    <div><h3>Для сімейних покупок</h3><p>При покупці двох і більше велосипедів надається знижка від 200 до 1000 грн — залежно від вартості покупки.</p></div>
+  </div>
+  <div class="promo">
+    <div class="promo__amount"><small>знижка до</small>300<span style="font-size:.45em"> грн</span></div>
+    <div><h3>При самовивозі зі складу</h3><p>Забираєте вживаний велосипед з нашого складу в смт Куликів, Львівська обл., — отримуєте знижку до 300 грн. <a class="link-arrow" href="{{ SITE.stores[1].map }}" target="_blank" rel="noopener" style="margin-top:8px">Маршрут</a></p></div>
+  </div>
+</div>
+<div class="callout callout--plain" style="margin-top:20px">{{ icon('info') }}<p>На окремі моделі знижки не діють — це вказано в описі товару. Розмір знижки уточнюйте в менеджера під час замовлення.</p></div>
+<div class="section-head" style="margin-top:56px;margin-bottom:24px"><div><p class="eyebrow">Нові надходження</p><h2 class="h3" style="margin-top:10px">Оберіть велосипед для акції</h2></div><a class="link-arrow" href="{{ root }}velosypedy-bu/">Увесь каталог {{ icon('arrow','i--sm') }}</a></div>
+<div class="pgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))">{% for p in newest %}{{ pcard(p) }}{% endfor %}</div>
+{% endblock %}

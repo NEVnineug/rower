@@ -1,0 +1,20 @@
+{% from "macros.html" import icon, lead_form, msgr_round with context %}
+<section class="section section--ink" id="consult">
+  <div class="wrap lead-box">
+    <div>
+      <p class="eyebrow">Консультація</p>
+      <h2 class="h2" style="margin-top:14px">Не знаєте, що обрати? <span class="red">Підберемо разом.</span></h2>
+      <p class="lead" style="margin-top:16px">Розкажіть, хто і де буде кататися, — порадимо тип, розмір рами та конкретні моделі з наявності. Щоб ви не витрачали час на статті «як купити велосипед бу».</p>
+      <div class="lead-box__contacts">
+        <div>
+          <a class="lead-box__phone" href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a>
+          <p class="muted" style="color:#A39C98">{{ SITE.phone_hours }}</p>
+        </div>
+        <div class="lead-box__msgrs">{{ msgr_round() }}<span style="color:#A39C98;font-size:.9rem">Пишіть у Viber</span></div>
+      </div>
+    </div>
+    <div data-form-slot>
+      {{ lead_form('callback', title='Залиште номер — ми передзвонимо', sub='Відповімо на всі питання і допоможемо підібрати модель.', button='Передзвоніть мені', comment=True, id='cta') }}
+    </div>
+  </div>
+</section>

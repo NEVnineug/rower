@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, bicon, pcard, crumbs, msgr_buttons, msgr_round, lead_form with context %}
+{% block content %}
+<section class="page-head {% block headcls %}{% endblock %}">
+  <div class="wrap">
+    {{ crumbs([(crumb or h1, '')]) }}
+    <h1 class="h1">{% block h1 %}{{ h1 }}{% endblock %}</h1>
+    {% block lead %}{% endblock %}
+  </div>
+</section>
+{% block body %}
+<section class="section section--tight">
+  <div class="wrap info-grid">
+    <div>{% block main %}{% endblock %}</div>
+    <aside>
+      {% block aside %}
+      <div class="aside-card">
+        <h3>Залишилися питання?</h3>
+        <p>Зателефонуйте — відповімо й допоможемо з вибором.</p>
+        <a class="phone" href="{{ SITE.phone_href }}" data-call>{{ SITE.phone }}</a>
+        <small>{{ SITE.phone_hours }}</small>
+        <div class="btns">
+          <button class="btn btn--primary btn--block" type="button" data-modal-open="callback">Передзвоніть мені</button>
+          <a class="btn btn--ghost-light btn--block" href="{{ root }}velosypedy-bu/">Перейти в каталог</a>
+        </div>
+        <div class="msgrs">{{ msgr_round() }}</div>
+      </div>
+      {% endblock %}
+    </aside>
+  </div>
+</section>
+{% endblock %}
+{% endblock %}
